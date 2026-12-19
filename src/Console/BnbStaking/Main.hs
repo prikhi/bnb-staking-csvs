@@ -15,7 +15,6 @@ import Data.Version (showVersion)
 import Network.HTTP.Req (defaultHttpConfig, runReq)
 import System.Console.CmdArgs
     ( Data
-    , Typeable
     , argPos
     , cmdArgs
     , def
@@ -77,7 +76,7 @@ run Args {..} = do
     aggregate :: [Reward] -> Maybe Reward
     aggregate = \case
         [] -> Nothing
-        rs ->
+        rs@(r : _) ->
             Just $
                 Reward
                     { rValidatorName =
@@ -87,8 +86,8 @@ run Args {..} = do
                                 (L.sort $ map rValidatorName rs)
                     , rValidatorAddress = "AGGREGATE-" <> T.pack (show $ length rs)
                     , rDelegator = T.intercalate "-" $ L.sort $ map rDelegator rs
-                    , rChainId = rChainId $ head rs
-                    , rHeight = rHeight $ head rs
+                    , rChainId = rChainId r
+                    , rHeight = rHeight r
                     , rReward = sum $ map rReward rs
                     , rRewardTime = minimum $ map rRewardTime rs
                     }
@@ -117,7 +116,7 @@ data Args = Args
     , argAggregate :: Bool
     -- ^ Aggregate rewards into day buckets.
     }
-    deriving (Show, Read, Eq, Data, Typeable)
+    deriving (Show, Read, Eq, Data)
 
 
 -- | Parse the CLI arguments with 'System.Console.CmdArgs'.
